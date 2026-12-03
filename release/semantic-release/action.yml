@@ -1,0 +1,44 @@
+name: Release tooling
+description: Runs semantic-release against the checked-out repository using the tooling in this folder.
+
+inputs:
+  dry-run:
+    description: Analyse the pull request branch without publishing.
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version: 26.13.1
+
+    - name: Install release tooling
+      shell: bash
+      run: npm ci --ignore-scripts --prefix "$GITHUB_ACTION_PATH"
+
+    - name: Check release notes render
+      if: inputs.dry-run == 'true'
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/check-release-notes.mjs"
+
+    - name: Check out PR branch
+      if: inputs.dry-run == 'true'
+      shell: bash
+      env:
+        HEAD_REF: ${{ github.head_ref }}
+      run: git checkout -B "$HEAD_REF"
+
+    - name: Release dry run
+      if: inputs.dry-run == 'true'
+      shell: bash
+      env:
+        HEAD_REF: ${{ github.head_ref }}
+      # Presents the PR branch as a push so semantic-release runs the full analysis.
+      run: env GITHUB_EVENT_NAME=push GITHUB_REF="refs/heads/$HEAD_REF" node "$GITHUB_ACTION_PATH/node_modules/semantic-release/bin/semantic-release.js" --extends "$GITHUB_ACTION_PATH/.releaserc.json" --dry-run --branches "$HEAD_REF"
+
+    - name: Release
+      if: inputs.dry-run != 'true'
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/node_modules/semantic-release/bin/semantic-release.js" --extends "$GITHUB_ACTION_PATH/.releaserc.json"
