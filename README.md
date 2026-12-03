@@ -26,6 +26,10 @@ Shared CI/CD templates for Edgepiece repositories. Product repositories call the
 | Template | Purpose | Required permissions |
 |---|---|---|
 | [`pr-title.yml`](.github/workflows/pr-title.yml) | Fails a pull request whose title is not a conventional commit | None |
+| [`release-dry-run.yml`](.github/workflows/release-dry-run.yml) | Pull request gate: checks release notes render and runs semantic-release without publishing. Skipped for fork pull requests. | `contents: write` |
+| [`release.yml`](.github/workflows/release.yml) | Publishes a release from commits on `main` | `contents: write` |
+
+The release templates bring their own tooling (`release/semantic-release/`), so a consumer carries no release configuration, `package.json` or lockfile. Each template checks out this repository at its own version (`job.workflow_sha`) and runs the action from that checkout. The consumer needs the PR title template in place, because releases are computed from pull request titles.
 
 ## Calling a template
 

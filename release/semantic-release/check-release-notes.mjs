@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { analyzeCommits } from '@semantic-release/commit-analyzer';
 import { generateNotes } from '@semantic-release/release-notes-generator';
 
-const config = JSON.parse(readFileSync(new URL('../.releaserc.json', import.meta.url)));
+const config = JSON.parse(readFileSync(new URL('./.releaserc.json', import.meta.url)));
 
 const pluginConfig = (name) => {
   const entry = config.plugins.find((p) => (Array.isArray(p) ? p[0] : p) === name);
@@ -15,7 +15,7 @@ const context = {
   commits: [],
   lastRelease: { gitTag: 'v0.0.0' },
   nextRelease: { gitTag: 'v0.1.0', version: '0.1.0' },
-  options: { repositoryUrl: 'https://github.com/edgepiece/platform-templates.git' },
+  options: { repositoryUrl: `https://github.com/${process.env.GITHUB_REPOSITORY}.git` },
 };
 
 let failed = false;
