@@ -13,6 +13,11 @@ jobs:
     if: github.event_name == 'pull_request'
     uses: ./.github/workflows/pr-title.yml
 
+  pre-commit:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/pre-commit.yml
+
   release-dry-run:
     permissions:
       contents: write
