@@ -100,5 +100,3 @@ This applies to this repository's templates only. Actions from outside the organ
 ## Changing a template
 
 `self-ci.yml` calls templates by local path (`./.github/workflows/...`), so a pull request runs its own version of a template. A new gate is proven to fail on a throwaway pull request before consumers rely on it.
-
-Deliberate violation.   
