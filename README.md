@@ -28,8 +28,35 @@ Shared CI/CD templates for Edgepiece repositories. Product repositories call the
 | [`pr-title.yml`](.github/workflows/pr-title.yml) | Fails a pull request whose title is not a conventional commit | None |
 | [`release-dry-run.yml`](.github/workflows/release-dry-run.yml) | Pull request gate: checks release notes render and runs semantic-release without publishing. Skipped for fork pull requests. | `contents: write` |
 | [`release.yml`](.github/workflows/release.yml) | Publishes a release from commits on `main` | `contents: write` |
+| [`pre-commit.yml`](.github/workflows/pre-commit.yml) | Runs the calling repository's pre-commit config on all files. Checks only: it never commits fixes. | `contents: read` |
 
 The release templates bring their own tooling (`release/semantic-release/`), so a consumer carries no release configuration, `package.json` or lockfile. Each template checks out this repository at its own version (`job.workflow_sha`) and runs the action from that checkout. The consumer needs the PR title template in place, because releases are computed from pull request titles.
+
+## Pre-commit hooks
+
+`.pre-commit-hooks.yaml` defines hooks that a consumer lists in its own `.pre-commit-config.yaml` at an exact release tag. pre-commit has no config inheritance, so each repository keeps its own config file, and the hook definitions are central.
+
+| Hook | Applies to | Pinned by |
+|---|---|---|
+| `hadolint` | Dockerfiles | Image digest |
+| `actionlint` | `.github/workflows/` | Image digest |
+
+Hooks run on staged files at commit time, in the author's name. The `pre-commit.yml` template runs the same config on all files and only checks. Fixes are made locally, never by CI.
+
+```yaml
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: <sha> # v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+  - repo: https://github.com/edgepiece/platform-templates
+    rev: vX.Y.Z
+    hooks:
+      - id: hadolint
+      - id: actionlint
+```
 
 ## Calling a template
 
